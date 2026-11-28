@@ -426,6 +426,36 @@
             height: auto;
             margin: 0 auto;
         }
+        .wb-ad-card {
+            margin-top: 0;
+            padding: 2rem;
+            border-radius: 20px;
+            background: rgba(15,23,42,0.55);
+            border: 1px solid var(--border-color);
+            backdrop-filter: blur(6px);
+            text-align: center;
+        }
+        .wb-ad-tag {
+            display: inline-block;
+            font-size: 0.75rem;
+            color: var(--text-sub);
+            border: 1px solid var(--border-color);
+            border-radius: 999px;
+            padding: 0.1rem 0.7rem;
+            margin-bottom: 0.8rem;
+        }
+        .wb-ad-title {
+            font-size: 1.25rem;
+            color: var(--accent-gold);
+            margin-bottom: 0.5rem;
+        }
+        .wb-ad-desc {
+            max-width: 640px;
+            margin: 0 auto 1.2rem;
+            color: var(--text-sub);
+            font-size: 0.95rem;
+            line-height: 1.8;
+        }
 
         @media (max-width: 768px) {
             .logo-text { display: none; }
@@ -501,6 +531,9 @@
             .about-contact { flex-direction: column; align-items: center; }
             .support-image { margin-top: 0.6rem; margin-bottom: 1rem; }
             .support-text { font-size: 0.95rem; margin-bottom: 1rem; }
+            .wb-ad-card { margin-top: 0; padding: 1.1rem; }
+            .wb-ad-title { font-size: 1.1rem; }
+            .wb-ad-desc { font-size: 0.9rem; }
             .about-contact .btn-download { width: 100%; justify-content: center; }
 
             .l2d-widget-container {display: none !important;}
@@ -656,6 +689,16 @@
                         前往STAR
                     </a>
                 </div>
+            </div>
+        </div>
+        <div class="container about-section-container">
+            <div class="projects-wrapper wb-ad-card">
+                <span class="wb-ad-tag">推广</span>
+                <h3 class="wb-ad-title">WorkBuddy · 腾讯 AI 工作台</h3>
+                <p class="wb-ad-desc">此推广不产生现金收益，但是可以免费使站长获得更多token来运营新项目<br>做表格、生成 PPT、写代码、整理资料，一句话交给 AI 执行。<br>每天签到领100积分，如果你想试试AI agent但是不知道用什么/用豆包的可以试试<br>DS V4.1flash参数直接拉满了用，只要不嗯造代码基本用不完<br>可以用它分析电脑问题，但是不推荐用它解决电脑问题</p>
+                <a href="https://www.workbuddy.cn/events/invite?inviteCode=aw07d22744bv" target="_blank" rel="noopener noreferrer" class="btn-download">
+                 此入口注册赠送 2000 积分
+                </a>
             </div>
         </div>
     </section>
