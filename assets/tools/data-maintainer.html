@@ -148,6 +148,11 @@ input:focus,select:focus,textarea:focus{border-color:var(--ac)}
 .pv-tip b{color:var(--t2)}
 .pv-sub{font-size:12px;color:var(--t3);line-height:1.5;margin-top:2px;font-weight:400}
 .pv-sub b{color:var(--t2);font-weight:500}
+/* 自动处理预览：每行的「看」按钮 + 条目详情 */
+.apv-eye{border:1px solid var(--bd);background:var(--bg2);color:var(--t2);border-radius:6px;cursor:pointer;font-size:12px;line-height:1;padding:3px 5px}
+.apv-eye:hover{border-color:var(--ac);color:var(--ac)}
+.apv-wrap{max-height:70vh;overflow:auto}
+.apv-json{margin:0;padding:12px 14px;background:var(--bg2);border:1px solid var(--bd);border-radius:var(--r);overflow:auto;font-size:12px;line-height:1.7;font-family:'Menlo','Consolas','Courier New',monospace;white-space:pre-wrap;word-break:break-all}
 .pv-frame{width:100%;height:74vh;border:1px solid var(--bd);border-radius:var(--r);background:#0f172a}
 .empty{padding:60px 20px;text-align:center;color:var(--t3)}
 .empty .ei{font-size:48px;margin-bottom:12px}
@@ -195,6 +200,15 @@ a{color:var(--ac);text-decoration:none}a:hover{text-decoration:underline}
 .tp-item.on .tp-op{color:var(--dg)}
 .tp-item.on:hover{border-color:var(--dg);color:var(--dg)}
 .tp-op{font-weight:700;color:var(--ac)}
+/* ── related / community 的「按钮名 + 链接」行编辑器 ── */
+.pair-box{display:flex;flex-direction:column;gap:6px}
+.pair-row{display:flex;gap:6px;align-items:center}
+.pair-row .pair-label{flex:0 0 32%;min-width:0}
+.pair-row .pair-url{flex:1;min-width:0}
+.pair-row .pair-del{flex:0 0 auto;width:28px;height:28px;border:1px solid var(--bd);border-radius:var(--r);background:var(--bg2);color:var(--t3);cursor:pointer;line-height:1}
+.pair-row .pair-del:hover{border-color:var(--dg);color:var(--dg)}
+.pair-add{margin-top:6px}
+.pair-hint{font-size:11px;color:var(--t3);margin-top:4px;line-height:1.5}
 .tp-n{font-size:11px;color:var(--t3)}
 .tp-none{font-size:12.5px;color:var(--t3);padding:6px 0}
 .tp-new{border-top:1px solid var(--bd);padding-top:12px}
@@ -1087,6 +1101,27 @@ document.addEventListener('dblclick',e=>{
   if(sel){e.preventDefault();beginSelectEdit(sel);}
 });
 
+/* 自动处理预览里的单元格文本：对象/数组显示成可读内容，不显示 [object Object] */
+function previewCellText(v){
+  if(v==null)return '';
+  if(typeof v==='object'){
+    try{
+      const s=JSON.stringify(v);
+      return (s==='{}'||s==='[]')?'':s;
+    }catch(e){return String(v);}
+  }
+  return String(v);
+}
+
+/* 预览弹窗：给每行加一个眼睛按钮，点开看这条记录的完整内容 */
+function previewAutoItem(fi,ii){
+  const f=S.files[fi];const it=f&&f.data[ii];
+  if(!it){toast('这条读不到了','wn');return;}
+  const pretty=JSON.stringify(it,null,2);
+  const body='<div class="apv-wrap"><pre class="apv-json">'+esc(pretty)+'</pre></div>';
+  showModal('条目详情 · '+esc(it.name||'(未命名)'),body,'<button class="btn btn-o" onclick="closeModal()">关闭</button>');
+}
+
 function showAutoProcessPreview(groups){
   let html=`<div style="margin-bottom:12px;color:var(--t2)">共 ${groups.length} 个问题组，请确认处理方案。</div>`;
   groups.forEach(({type, group}, idx)=>{
@@ -1106,6 +1141,7 @@ function showAutoProcessPreview(groups){
     html+=`<th style="width:40px">处理</th>`;
     html+=`<th style="width:80px">分区</th>`; 
     allFields.forEach(f=>{html+=`<th data-field="${esc(f)}">${esc(f)}</th>`;});
+    html+=`<th style="width:36px">看</th>`;
     html+=`</tr>`;
 
     if(showFieldSelector){
@@ -1119,12 +1155,14 @@ function showAutoProcessPreview(groups){
           const defaultVal = (type==='site'&&f===uidF) ? minUidOf(group.items,uidF) : group.items[0].item[f];
           html+=`<td class="sel-cell" title="单击选择，双击手填"><select class="field-select" data-idx="${idx}" data-field="${esc(f)}">`;
           values.forEach(v=>{
-            const selected = (String(v) === String(defaultVal)) ? 'selected' : '';
-            html+=`<option value="${esc(String(v))}" ${selected}>${esc(trunc(String(v),30))}</option>`;
+            const sv=previewCellText(v);
+            const selected = (sv === previewCellText(defaultVal)) ? 'selected' : '';
+            html+=`<option value="${esc(sv)}" ${selected}>${esc(trunc(sv,30))}</option>`;
           });
           html+=`</select></td>`;
         }
       });
+      html+=`<td></td>`;
       html+=`</tr>`;
     }
 
@@ -1138,9 +1176,10 @@ function showAutoProcessPreview(groups){
       html+=`<td>${isKept?'<span style="color:var(--t3)">-</span>':`<input type="checkbox" class="process-check" data-idx="${idx}" data-gi="${item.gi}"${defChk}>`}</td>`;
       html+=`<td style="font-size:11px">${esc(getPartNameByFi(item.fi))}</td>`;
       allFields.forEach(f=>{
-        const val=String(item.item[f]??'');
+        const val=previewCellText(item.item[f]);
         html+=`<td title="${esc(val)}">${esc(trunc(val,40))}</td>`;
       });
+      html+=`<td style="width:36px;text-align:center"><button type="button" class="apv-eye" title="看这条的完整内容" onclick="previewAutoItem(${item.fi},${item.ii})">👁</button></td>`;
       html+=`</tr>`;
     });
     html+=`</tbody></table></div></div>`;
@@ -1754,42 +1793,109 @@ async function importSingle(normName,items){
   await runImportDiff(entries);
 }
 
+/* ── related / community 的「按钮名 + 链接」行编辑器 ──
+   用户只填按钮名和链接两栏，{"按钮名":"链接"} 的 JSON 由系统拼。
+   返回一个 <div class="pair-box" data-pairs="字段名">，保存时由 collectPairs() 读出来。 */
+function pairRowsOf(v){
+  const out=[];
+  const src=linkPairs(v);
+  for(const p of src) out.push({label:String(p.label||''),url:String(p.url||'')});
+  return out;
+}
+function pairRowHtml(k,label,url){
+  return `<div class="pair-row" data-pk="${esc(k)}">`
+    +`<input type="text" class="pair-label" placeholder="按钮名（如 发布页）" value="${esc(label||'')}">`
+    +`<input type="text" class="pair-url" placeholder="链接（https://… 或 QQ 群号）" value="${esc(url||'')}">`
+    +`<button type="button" class="pair-del" title="删掉这一行" onclick="this.closest('.pair-row').remove()">✕</button>`
+    +`</div>`;
+}
+function pairFieldHtml(k,v){
+  const rows=pairRowsOf(v);
+  const body=rows.length?rows.map(r=>pairRowHtml(k,r.label,r.url)).join(''):'';
+  return `<div class="ed-field">`
+    +`<label>${esc(k)}</label>`
+    +`<div class="pair-box" data-pairs="${esc(k)}" data-seed='${esc(JSON.stringify(rows))}'>${body}</div>`
+    +`<button type="button" class="btn btn-o btn-sm pair-add" onclick="addPairRow('${esc(k)}')">＋ 加一行</button>`
+    +`<div class="pair-hint">格式：左边填按钮名（如「发布页」），右边填链接（https://… 或 QQ 群号）。系统会自动拼成 {"按钮名":"链接"}，不用手写 JSON。</div>`
+    +`</div>`;
+}
+/* 渲染后把 service 的显示同步到 pair-box 的 data 上（供保存时统一读取） */
+function paintPairBoxes(){
+  document.querySelectorAll('.pair-box').forEach(box=>{
+    box.querySelectorAll('.pair-row').forEach(r=>{
+      const k=box.getAttribute('data-pairs');
+      if(!r.dataset.pk) r.dataset.pk=k;
+    });
+  });
+}
+function addPairRow(k){
+  const box=document.querySelector('.pair-box[data-pairs="'+k+'"]');
+  if(!box) return;
+  box.insertAdjacentHTML('beforeend', pairRowHtml(k,'',''));
+  const last=box.querySelector('.pair-row:last-child');
+  if(last) last.querySelector('.pair-label').focus();
+}
+function collectPairs(k){
+  const box=document.querySelector('.pair-box[data-pairs="'+k+'"]');
+  if(!box) return null;
+  const out={};const used=new Map();
+  box.querySelectorAll('.pair-row').forEach(r=>{
+    const label=(r.querySelector('.pair-label')?.value||'').trim();
+    const url=(r.querySelector('.pair-url')?.value||'').trim();
+    if(!label && !url) return;      /* 空行忽略 */
+    if(!url) return;                /* 没链接的行不保存，但保留在框里让用户看到自己漏了 */
+    let lb=label||autoLabel(url);
+    if(used.has(lb)){const n=used.get(lb)+1;used.set(lb,n);lb=lb+' '+n;}else used.set(lb,1);
+    out[lb]=url;
+  });
+  return out;
+}
+/* 读取一个「普通字段」input/textarea 的值 */
+function fieldValueOf(k){
+  const el=document.querySelector('#editorBody [data-f="'+k+'"]');
+  return el?el.value:'';
+}
+
+/* 新建 / 编辑 共用的一套字段渲染 —— 两边长得一样，以后只改这里 */
+function fieldRowHtml(k,v,hintText){
+  if(k==='tag') return tagFieldHtml(v==null?'':v);
+  if(k==='related'||k==='community') return pairFieldHtml(k,v);
+  let val=v??'';
+  if(isDirtyObjStr(val))val='';
+  const isObj=(typeof val==='object'&&val!==null);
+  const emptyObj=isObj&&(Array.isArray(val)?val.length===0:Object.keys(val).length===0);
+  const dv=emptyObj?'':(isObj?JSON.stringify(val,null,2):String(val));
+  const long=String(dv).length>80;
+  const hint=hintText?`<div style="font-size:11px;color:var(--t3);margin-top:3px">${hintText}</div>`:'';
+  return `<div class="ed-field"><label>${esc(k)}</label>`
+    +(long?`<textarea data-f="${esc(k)}">${esc(dv)}</textarea>`:`<input type="text" data-f="${esc(k)}" value="${esc(dv)}">`)
+    +hint+'</div>';
+}
+function fieldKeysFor(item){
+  const keys=[...new Set([...Object.keys(item||{}),...S.allFields])];
+  keys.sort((a,b)=>{const ia=NEW_FIELD_ORDER.indexOf(a),ib=NEW_FIELD_ORDER.indexOf(b);return(ia<0?99:ia)-(ib<0?99:ib)||a.localeCompare(b);});
+  return keys;
+}
+/* 编辑器里「添加新字段」的外块 */
+function addFieldBlockHtml(){return `<div class="ed-field" style="margin-top:20px;padding-top:16px;border-top:1px solid var(--bd)"><label>➕ 添加新字段</label><div style="display:flex;gap:8px"><input type="text" id="nfN" placeholder="字段名" style="flex:1"><input type="text" id="nfV" placeholder="值" style="flex:1"><button class="btn btn-o btn-sm" onclick="addEF()" title="添加字段">添加</button></div></div>`;}
+
 function openEd(fi,ii){
   const item=S.files[fi].data[ii];
   S.editing={fi,ii,orig:item,item:{...item}};
   const bd=document.getElementById('editorBody');
-  /* 用数组而非 Set —— 要按 NEW_FIELD_ORDER 排序，让 community 紧跟在 related 后面。
-     条目本身没有 community 这个 key 时它是从 S.allFields 补进来的，不排会掉到最末尾。 */
-  const keys=[...new Set([...Object.keys(item),...S.allFields])];
-  keys.sort((a,b)=>{const ia=NEW_FIELD_ORDER.indexOf(a),ib=NEW_FIELD_ORDER.indexOf(b);return(ia<0?99:ia)-(ib<0?99:ib)||a.localeCompare(b);});
   let h='';
-  keys.forEach(k=>{
-    let v=item[k]??'';
-    if(k==='tag'){h+=tagFieldHtml(v);return;}
-    /* related / community 是 JSON 字段 —— 必须**按字段名**判定，不能按"当前值的类型"判定：
-       条目原本没有这个字段（值为空串）时，按类型判会退化成普通单行 input，
-       用户输入的 {"按钮名":"链接"} 会被原样存成字符串，渲染时整串 JSON 当链接显示出来。
-       isJSONF 的字段再套一层 parseMaybeJson：历史上已经存坏的字符串，打开时就修回对象并格式化，
-       省得"related 有多行、community 没有"这种不一致。 */
-    const isJSONF=(k==='related'||k==='community');
-    if(isJSONF)v=parseMaybeJson(v);
-    if(isDirtyObjStr(v))v='';   /* 历史脏值 "[object Object]" 不要在填写框里出现 */
-    const isObj=(typeof v==='object'&&v!==null);
-    const isC=isJSONF||isObj;const long=isC||String(v).length>80;
-    /* 空对象 / 空数组在填写框里不要留下 "{}" —— 看着似有似无，用户会以为里面已经有东西 */
-    const emptyObj=isObj&&(Array.isArray(v)?v.length===0:Object.keys(v).length===0);
-    const dv=emptyObj?'':(isObj?JSON.stringify(v,null,2):String(v));
-    const hint=(k==='related'||k==='community')?`<div style="font-size:11px;color:var(--t3);margin-top:3px">格式：{"按钮名":"链接"}，如 {"发布页":"https://x.com","备用域名":"https://y.com"}；链接不是 http 开头时，详情页会做成「点击复制」按钮（如QQ群号）</div>`:'';
-    h+=`<div class="ed-field"><label>${esc(k)}${isC?' (JSON)':''}</label>${long?`<textarea data-f="${esc(k)}" data-complex="${isC}">${esc(dv)}</textarea>`:`<input type="text" data-f="${esc(k)}" value="${esc(dv)}">`}${hint}</div>`;
+  fieldKeysFor(item).forEach(k=>{
+    h+=fieldRowHtml(k,item[k]);
   });
   if(S.partitions.length>1){
     const currentPart=S.partitions.find(p=>p.id===S.files[fi].partitionId);
     let partOpts=S.partitions.filter(p=>p.id!==S.files[fi].partitionId).map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('');
     h+=`<div class="ed-field" style="margin-top:16px;padding-top:12px;border-top:1px solid var(--bd)"><label>🔀 移动到其他分区</label><div style="display:flex;gap:8px"><select id="movePartSel" style="flex:1"><option value="">选择目标分区...</option>${partOpts}</select><button class="btn btn-o btn-sm" onclick="moveItemToPartition(${fi},${ii})" title="移动条目到所选分区">移动</button></div><div style="font-size:11px;color:var(--t3);margin-top:4px">当前分区: ${esc(currentPart?.name||'未知')}</div></div>`;
   }
-  h+=`<div class="ed-field" style="margin-top:20px;padding-top:16px;border-top:1px solid var(--bd)"><label>➕ 添加新字段</label><div style="display:flex;gap:8px"><input type="text" id="nfN" placeholder="字段名" style="flex:1"><input type="text" id="nfV" placeholder="值" style="flex:1"><button class="btn btn-o btn-sm" onclick="addEF()" title="添加字段">添加</button></div></div>`;
+  h+=addFieldBlockHtml();
   bd.innerHTML=h;
   paintTagField();
+  paintPairBoxes();
   document.getElementById('editorTitle').textContent='✏️ 编辑数据';
   document.getElementById('editorPanel').classList.add('open');
   document.getElementById('editorBackdrop').classList.add('show');
@@ -1810,12 +1916,35 @@ async function moveItemToPartition(fi,ii){
 }
 function addEF(){const n=document.getElementById('nfN').value.trim(),v=document.getElementById('nfV').value.trim();if(!n){toast('请输入字段名','wn');return;}const bd=document.getElementById('editorBody'),d=document.createElement('div');d.className='ed-field';d.innerHTML=`<label>${esc(n)}</label><input type="text" data-f="${esc(n)}" value="${esc(v)}">`;bd.insertBefore(d,bd.querySelector('.ed-field:last-child'));document.getElementById('nfN').value='';document.getElementById('nfV').value='';toast(`已添加"${esc(n)}"`,'ok');}
 function closeEditor(){document.getElementById('editorPanel').classList.remove('open');document.getElementById('editorBackdrop').classList.remove('show');S.editing=null;}
+/* 把编辑器里的字段值读成对象：普通字段走 [data-f]，related/community 走 pair-box */
+function readEditorFields(){
+  const out={};
+  document.querySelectorAll('#editorBody [data-f]').forEach(el=>{
+    const k=el.getAttribute('data-f');
+    if(k==='related'||k==='community')return;   /* 这两个由 pair-box 读 */
+    out[k]=el.value;
+  });
+  ['related','community'].forEach(k=>{
+    if(document.querySelector('.pair-box[data-pairs="'+k+'"]')){
+      const p=collectPairs(k);
+      out[k]=p||{};
+    }
+  });
+  return out;
+}
 async function saveEditor(){
   if(!S.editing)return;
   if(S.editing.create)return saveNewItem();      
   const{fi,ii,orig}=S.editing;const snapshot=JSON.parse(JSON.stringify(S.files));
-  const ni={};const inputs=document.querySelectorAll('#editorBody [data-f]');
-  for(const el of inputs){const k=el.getAttribute('data-f');const v=el.value;const isC=el.getAttribute('data-complex')==='true';if(isC){try{ni[k]=JSON.parse(v);}catch{ni[k]=v;}}else if(v===''){ni[k]='';}else if(typeof orig[k]==='number'&&v.trim()!==''&&!isNaN(v)){ni[k]=Number(v);}else if(v==='true'){ni[k]=true;}else if(v==='false'){ni[k]=false;}else{ni[k]=v;}}
+  const ni={};
+  const fields=readEditorFields();
+  for(const k of Object.keys(fields)){
+    const v=fields[k];
+    if(v&&typeof v==='object'){ ni[k]=(Object.keys(v).length?v:{}); continue; }
+    if(v===''){ni[k]='';}
+    else if(typeof orig[k]==='number'&&String(v).trim()!==''&&!isNaN(v)){ni[k]=Number(v);}
+    else if(v==='true'){ni[k]=true;}else if(v==='false'){ni[k]=false;}else{ni[k]=v;}
+  }
   S.files[fi].data[ii]=ni;S.files[fi].lastModified=Date.now();
   rebuildOffsets();await saveState();detectConflicts();closeEditor();refreshUI();
   addHistory(`编辑条目 ${S.files[fi].name}[${ii}]`,snapshot);toast('✅ 已保存','ok');
@@ -1996,7 +2125,6 @@ function openNew(){
 }
 function renderNewPanel(){
   const ed=S.editing;const pid=ed.partitionId;
-  const pn=(S.partitions.find(p=>p.id===pid)||{}).name||'未分类';
   const files=filesOfPart(pid);
   const sample=files.length?files[0].data:[];
   const uidF=detectField(S.files.flatMap(f=>f.data),UID_FIELDS)?.field||'uid';
@@ -2007,38 +2135,22 @@ function renderNewPanel(){
     +`<select id="nePart" onchange="S.editing.partitionId=this.value;renderNewPanel()">`
     +S.partitions.map(p=>`<option value="${esc(p.id)}" ${p.id===pid?'selected':''}>${esc(p.name)}　key: ${esc(partKey(p.name))}</option>`).join('')
     +`</select></div>`;
-  
-
-
   keys.forEach(k=>{
-    if(k==='tag'){h+=tagFieldHtml('');return;}
-    let v='';
-    if(k===uidF)v=suggestUid();
-    else if(k==='related')v='{}';
-    const long=(k==='related'||k==='community'||String(v).length>80);
-    const hint=(k===uidF)?'　（已自动填了全局未用的最小号）':'';
-    h+=`<div class="ed-field"><label>${esc(k)}${hint}</label>`
-      +`${long?`<textarea data-f="${esc(k)}">${esc(v)}</textarea>`:`<input type="text" data-f="${esc(k)}" value="${esc(v)}">`}`
-      +`</div>`;
+    if(k===uidF)h+=fieldRowHtml(k,suggestUid(),'已自动填了全局未用的最小号');
+    else h+=fieldRowHtml(k, k==='related'?'': '');
   });
-  h+=`<div class="ed-field" style="margin-top:20px;padding-top:16px;border-top:1px solid var(--bd)"><label>➕ 添加新字段</label><div style="display:flex;gap:8px"><input type="text" id="nfN" placeholder="字段名" style="flex:1"><input type="text" id="nfV" placeholder="值" style="flex:1"><button class="btn btn-o btn-sm" onclick="addEF()" title="添加字段">添加</button></div></div>`;
+  h+=addFieldBlockHtml();
   document.getElementById('editorTitle').textContent='➕ 新建条目';
   document.getElementById('editorBody').innerHTML=h;
   paintTagField();
+  paintPairBoxes();
 }
 async function saveNewItem(){
   const ed=S.editing;const pid=ed.partitionId;
   const pn=(S.partitions.find(p=>p.id===pid)||{}).name||'未分类';
   const files=filesOfPart(pid);
-  const raw={};
-  document.querySelectorAll('#editorBody [data-f]').forEach(el=>{
-    const k=el.getAttribute('data-f');const v=el.value;
-    if(v===''){raw[k]='';return;}
-    if(k==='related'||k==='community'){try{raw[k]=JSON.parse(v);}catch{raw[k]=v;}return;}
-    raw[k]=v;
-  });
+  const raw=readEditorFields();
   if(!String(raw.name??'').trim()){toast('name 不能为空','wn');return;}
-  
 
   const ni={};
   NEW_FIELD_ORDER.forEach(k=>{
