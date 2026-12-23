@@ -1815,8 +1815,8 @@ function pairFieldHtml(k,v){
   return `<div class="ed-field">`
     +`<label>${esc(k)}</label>`
     +`<div class="pair-box" data-pairs="${esc(k)}" data-seed='${esc(JSON.stringify(rows))}'>${body}</div>`
-    +`<button type="button" class="btn btn-o btn-sm pair-add" onclick="addPairRow('${esc(k)}')">＋ 加一行</button>`
-    +`<div class="pair-hint">格式：左边填按钮名（如「发布页」），右边填链接（https://… 或 QQ 群号）。系统会自动拼成 {"按钮名":"链接"}，不用手写 JSON。</div>`
+    +`<button type="button" class="btn btn-o btn-sm pair-add" onclick="addPairRow('${esc(k)}')">＋ 添加字段</button>`
+    +`<div class="pair-hint">格式：按钮名（如发布页） + 链接（https://… 或 QQ 群号）</div>`
     +`</div>`;
 }
 /* 渲染后把 service 的显示同步到 pair-box 的 data 上（供保存时统一读取） */
