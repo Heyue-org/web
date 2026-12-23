@@ -162,16 +162,11 @@
         .hl-row .v.problem { color: var(--bad); font-weight: 700; }
         /* ── 双卡片 ── */
         .cards { display: grid; grid-template-columns: 1fr 1fr; gap: 1.2rem; align-items: start; }
-        /* 网格项默认 min-width:auto —— 里面只要有超长 URL，这一列就会被撑到内容宽度，
-           整页横向溢出、按钮被拉得老长。必须显式允许收缩。 */
-        .cards > .card { min-width: 0; }
         .card {
             background: var(--panel); border: 1px solid var(--border);
             border-radius: 14px; padding: 1.1rem 1.3rem 1.3rem;
         }
-        /* 按钮按内容自适应宽度（不再撑满整卡），超长 URL 在剩余空间里用省略号折叠。
-           align-items:flex-start 让每行各自收窄，短标签不会把链接顶到卡片另一头。 */
-        .card .rows { display: flex; flex-direction: column; gap: 0.55rem; align-items: flex-start; }
+        .card .rows { display: flex; flex-direction: column; gap: 0.55rem; }
         .row-btn {
             display: flex; align-items: center; gap: 0.5rem;
             background: var(--row); border: 1px solid transparent;
@@ -179,14 +174,12 @@
             color: var(--t-main); text-decoration: none;
             font-size: 0.88rem; cursor: pointer; text-align: left;
             transition: background 0.15s, border-color 0.15s, transform 0.15s;
-            width: auto; max-width: 100%; font-family: inherit;
+            width: 100%; font-family: inherit;
         }
         .row-btn:hover { background: var(--row-hover); border-color: var(--accent); transform: translateX(2px); }
-        /* 标签保持自身宽度（上限 50%，太长的标签自己折叠），不吃剩余空间 */
-        .row-btn .lbl { flex: 0 0 auto; max-width: 50%; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .row-btn .lbl { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
         .row-btn .val {
-            flex: 1 1 auto; min-width: 0;   /* 链接吃掉剩下的宽度，不够就省略号 */
-            font-size: 0.72rem; color: var(--t-faint);
+            font-size: 0.72rem; color: var(--t-faint); max-width: 45%;
             overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
             font-family: 'Fira Code', 'Consolas', monospace;
         }
@@ -285,9 +278,7 @@
     (function () {
         var DATA_URL = 'assets/nav-pages/data.json';
         var THEME_KEY = 'heyue_nav_theme';   
-        /* 维护页「详情页预览」用的通道：父窗口会把当前工作区的数据推过来，
-           这样还没导出到 data.json 的改动也能预览。普通访问不会触发，行为不变。 */
-        var previewMode = false;
+        var previewMode = false;   
         var htmlEl = document.documentElement;
         var saved = localStorage.getItem(THEME_KEY);
         if (saved) htmlEl.setAttribute('data-theme', saved);
@@ -418,7 +409,9 @@
             var h = '<div class="chips">';
             if (catLabel) h += '<span class="chip ' + chipClassFor(cat) + '">' + esc(catLabel) + '</span>';
             if (hasIssue) h += '<span class="chip bad">⚠ ' + esc(site.issue) + '</span>';
+            var catText = String(catLabel || '').trim().toLowerCase();
             tags.forEach(function (tag) {
+                if (catText && String(tag).trim().toLowerCase() === catText) return;
                 h += '<span class="chip plain">' + esc(tag) + '</span>';
             });
             h += '</div>';
@@ -536,7 +529,7 @@
             fetch(DATA_URL)
                 .then(function (res) { if (!res.ok) throw new Error('HTTP ' + res.status); return res.json(); })
                 .then(function (json) {
-                    if (previewMode) return;   /* 已经在预览模式，别让磁盘数据盖掉 */
+                    if (previewMode) return;   /* 预览模式已由维护页推数据进来，别让磁盘数据盖掉 */
                     if (!json || typeof json !== 'object' || Array.isArray(json)) throw new Error('格式不对');
                     globalData = json;
                     renderFromHash();
@@ -552,7 +545,7 @@
             if (globalData) renderFromHash();
         });
 
-        /* 预览模式下在页面底部挂一条提示条 —— 用来一眼确认"内存数据通道"是否生效 */
+        /* 预览模式下在页面底部挂一条提示条 */
         function markPreview(count) {
             var el = document.getElementById('previewBanner');
             if (!el) {
