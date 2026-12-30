@@ -236,6 +236,31 @@
             overflow: hidden;
         }
         .project-card:hover { transform: translateY(-5px); box-shadow: 0 10px 30px rgba(0,0,0,0.3); border-color: rgba(251,191,36,0.3); }
+        .toolbox-project {
+            display: grid;
+            grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
+            align-items: center;
+            gap: 2rem;
+            padding: 1.5rem 2rem;
+            margin-top: 2rem;
+            min-height: 260px;
+            background: radial-gradient(ellipse at 81% 55%, rgba(128,112,240,.19), transparent 50%), var(--bg-card);
+        }
+        .toolbox-platform { display: flex; align-items: center; gap: .5rem; margin-bottom: .4rem; font-size: .85rem; color: #c3cbf8; }
+        .toolbox-project .project-main-title { text-wrap: balance; }
+        .toolbox-project .future-annotations { max-width: 27em; text-wrap: pretty; }
+        .toolbox-project .btn-download { margin-top: 1rem; }
+        .toolbox-project .btn-download:focus-visible { outline: 2px solid var(--accent-gold); outline-offset: 4px; }
+        .toolbox-preview { position: relative; min-width: 0; display: grid; place-items: center; }
+        .toolbox-preview img { display: block; width: min(100%, 350px); height: auto; border-radius: 10px; outline: 1px solid rgba(190,191,255,.26); box-shadow: 0 12px 30px rgba(4,9,30,.24); }
+        @media (min-width: 769px) and (max-width: 1024px) {
+            .toolbox-project { margin-top: 1.5rem; gap: 1.5rem; padding: 1.5rem; }
+        }
+        @media (max-width: 768px) {
+            .toolbox-project { grid-template-columns: minmax(0, 1fr); gap: 1.1rem; margin-top: 1rem; min-height: 0; }
+            .toolbox-preview img { width: min(100%, 420px); border-radius: 7px; }
+            .toolbox-project .btn-download { margin-top: .65rem; }
+        }
         .project-header { margin-bottom: 1.5rem; text-align: center; }
         .project-main-title { font-size: 1.5rem; font-weight: 600; color: var(--text-main); margin-bottom: 0.5rem; }
         .images-grid { display: grid; grid-template-columns: repeat(2,1fr); gap: 1.5rem; margin-bottom: 2rem; }
@@ -639,6 +664,23 @@
                         </div>
                     </div>
                 </div>
+                <article class="project-card toolbox-project" aria-labelledby="toolbox-project-title">
+                    <div>
+                        <div class="toolbox-platform">
+                            <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M0 0h7.4v7.4H0zM8.6 0H16v7.4H8.6zM0 8.6h7.4V16H0zM8.6 8.6H16V16H8.6z"/></svg>
+                            Windows x64
+                        </div>
+                        <h3 class="project-main-title" id="toolbox-project-title">全能 GalGame 工具箱</h3>
+                        <p class="future-annotations">识别真实文件格式，逐层解包游戏资源。游戏打不开时，检查缺失的运行库。</p>
+                        <a class="btn-download" href="gal-toolbox/promo.html" target="_blank" rel="noopener noreferrer" aria-label="查看全能 GalGame 工具箱项目">
+                            查看项目
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
+                        </a>
+                    </div>
+                    <div class="toolbox-preview">
+                        <img src="gal-toolbox/assets/heyue-home-v1.1.0.png" width="1375" height="825" loading="lazy" decoding="async" alt="合月亭 GAL 工具箱的任务首页，可拖入文件或文件夹解包">
+                    </div>
+                </article>
             </div>
         </div>
 

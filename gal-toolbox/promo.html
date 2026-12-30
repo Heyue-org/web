@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>全能GalGame工具箱｜合月亭</title>
+<meta name="description" content="合月亭 GAL 工具箱 Windows 版，提供资源解包、文件分析、运行环境检测、离线 Wiki 和站点导航。查看软件界面、功能介绍与正式版下载。">
+<style>
+:root{--ink:#1a2144;--body:#465479;--muted:#5a6787;--violet:#6740d3;--blue:#345fda;--ease:cubic-bezier(.2,.8,.2,1);--edge:clamp(20px,5vw,72px)}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:90px}
+body{font:15px/1.7 'Microsoft YaHei UI','PingFang SC','Segoe UI',system-ui,sans-serif;color:var(--ink);background:#fafbff;-webkit-font-smoothing:antialiased}
+body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:4;opacity:.035;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)'/%3E%3C/svg%3E")}
+a{color:inherit;text-decoration:none}a:focus-visible{outline:3px solid #6386ff;outline-offset:5px}
+.wrap{width:min(1180px,100% - 2 * var(--edge));margin-inline:auto}
+.btn,.actions,.edition,.label{display:flex;align-items:center}
+main .hero{padding-top:89px}
+nav{--text-main:var(--ink);--text-sub:var(--body);--accent-gold:#fbbf24;--border-color:rgba(70,84,121,.1);font:16px/1.6 'PingFang SC','Microsoft YaHei',sans-serif}
+nav {
+    position: fixed;
+    top: 0;
+    width: 100%;
+    padding: 1.5rem 2rem;
+    z-index: 100;
+    border-bottom: 1px solid var(--border-color);
+    background: rgba(255,255,255,0.6);
+    backdrop-filter: blur(8px);
+}
+.nav-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+.logo {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--text-main);
+    letter-spacing: 2px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    text-decoration: none;
+}
+.logo img {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 1px solid var(--accent-gold);
+}
+.nav-right { display: flex; align-items: center; gap: 0; }
+.nav-link {
+    color: var(--text-sub);
+    text-decoration: none;
+    font-size: 0.95rem;
+    font-weight: 500;
+    transition: color 0.3s ease;
+    white-space: nowrap;
+    padding: 0 1.2rem;
+}
+.nav-link:hover { color: var(--accent-gold); }
+.nav-v-line {
+    width: 1px;
+    height: 18px;
+    background: var(--text-sub);
+    opacity: 0.3;
+    flex-shrink: 0;
+}
+.nav-gh {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    margin-left: 1.2rem;
+    color: var(--text-main);
+    transition: transform 0.3s ease, color 0.3s ease;
+    flex-shrink: 0;
+}
+.nav-gh:hover { color: var(--accent-gold); transform: scale(1.1); }
+.nav-gh svg { width: 26px; height: 26px; fill: currentColor; }
+@media (max-width: 768px){
+.logo-text { display: none; }
+.logo { gap: 0; }
+.logo img { width: 32px; height: 32px; }
+.nav-v-line { display: none; }
+.nav-link { font-size: 0.9rem; padding: 0 0.8rem; }
+.nav-gh { width: 32px; height: 32px; margin-left: 0.8rem; }
+.nav-gh svg { width: 22px; height: 22px; }
+main .hero{padding-top:81px}
+}
+@media(max-width:390px){nav{padding-inline:clamp(8px,calc(25vw - 72px),24px)}.nav-link{padding-inline:clamp(6px,calc(10vw - 26px),.8rem)}.nav-gh{margin-left:6px}}
+main{overflow:clip;background:linear-gradient(178deg,#f8f9ff,#fff 32%,#f1f6ff 57%,#fff 75%,#f6f2ff)}
+.hero{position:relative;isolation:isolate;background:radial-gradient(ellipse 55% 80% at 83% 25%,#adcbff 0%,#c8dcff91 46%,transparent 90%),radial-gradient(ellipse 58% 78% at 61% 56%,#c4acff 0%,#e1d8ff77 57%,transparent 85%),radial-gradient(ellipse 44% 58% at 5% 10%,#dfd5ffb0,transparent),linear-gradient(115deg,#fff 15%,#f6f6ff 49%,#e1eeff 100%)}
+.hero::before{content:'';position:absolute;inset:0;z-index:-2;background:radial-gradient(ellipse 32% 30% at 70% 79%,#edbafe7d,transparent),linear-gradient(transparent 66%,#fafbff)}
+.hero-inner{position:relative;display:grid;grid-template-columns:minmax(0,43fr) minmax(0,54fr);gap:3%;align-items:center;padding:clamp(84px,8.6vw,132px) 0 clamp(98px,9.8vw,152px)}
+.orbit{position:absolute;z-index:-1;width:143%;height:auto;left:-23%;top:50%;transform:translateY(-50%);pointer-events:none;overflow:visible}
+.intro{position:relative;z-index:2}
+h1{font-size:clamp(36px,3.74vw,50px);font-weight:850;letter-spacing:-.045em;line-height:1.23;white-space:nowrap}
+h1 span,.pitch em{background:linear-gradient(106deg,#6741d9 4%,#385edc 52%,#a740b7 100%);background-clip:text;-webkit-background-clip:text;color:transparent}
+.lead{font-size:clamp(15px,1.26vw,17px);color:var(--body);line-height:1.95;margin-top:20px;text-wrap:pretty}
+.modules{margin-top:15px;color:var(--body);font-size:clamp(13px,1.1vw,15px);line-height:1.85}
+.modules strong{display:block;color:var(--violet);font-size:1.04em;margin-bottom:4px}.modules small{font-size:12px;font-weight:500;color:var(--muted);margin-left:4px}.modules b{color:var(--ink)}.modules p+p{margin-top:3px}
+.actions{margin:26px 0 13px;gap:13px;flex-wrap:wrap}
+.btn{display:inline-flex;height:48px;gap:9px;padding:0 22px;border-radius:14px;justify-content:center;font-size:15px;font-weight:650;white-space:nowrap}
+.primary{color:white;background:linear-gradient(120deg,#7441e4,#405cda 80%,#366be2);box-shadow:0 12px 26px -8px #5435d790,inset 0 1px 1px #ffffff70,inset 0 -1px 0 #1e2d9145}
+.primary small{font-size:11px;font-weight:500;color:#f1efff;margin-left:1px}
+.ghost{color:#fff;background:linear-gradient(115deg,#343552,#212948);box-shadow:inset 0 1px 1px #ffffff40,0 9px 23px -12px #2123529c}
+.meta{display:grid;gap:7px;margin-top:19px;color:var(--muted);font-size:12.5px;line-height:1.7}
+.meta p{display:flex;align-items:center;flex-wrap:wrap;gap:5px 20px}.meta span{white-space:nowrap}.meta b{color:var(--ink);font-weight:700}
+@media(max-width:940px){.meta p{justify-content:center}}
+@media(max-width:460px){.meta p{column-gap:12px}.meta p:last-child{font-size:clamp(10px,2.9vw,12px);column-gap:9px}}
+.product{position:relative;isolation:isolate;min-width:0}
+.product::before{content:'';position:absolute;z-index:-1;inset:-13% -9%;background:radial-gradient(ellipse at 76% 31%,#78aeff98,transparent 61%),radial-gradient(ellipse at 28% 70%,#a174f8b3,transparent 67%);filter:blur(24px)}
+.frame{position:relative;display:grid;grid-template-columns:minmax(0,1fr);transform:perspective(1450px) rotateY(-4deg) rotateX(1deg) rotateZ(1deg);border-radius:23px;padding:7px;border:1px solid #ffffffed;background:linear-gradient(122deg,#fffffff2,#c5caffb3 33%,#e7e2ffc4 56%,#fff 80%,#b8cfff);box-shadow:inset 0 0 0 1px #ffffffa8,0 0 0 1px #7477c42b,0 5px 10px #2e2b731a,0 32px 60px -23px #3930739c,0 50px 96px -37px #5f51ee66}
+.frame .live{display:block;width:100%;aspect-ratio:5/3;position:relative;overflow:hidden;background:#191d27;border-radius:16px;outline:1px solid #322b7466}
+.edition{position:absolute;z-index:2;right:6%;bottom:-6%;gap:9px;border-radius:14px;border:1px solid #fff;background:linear-gradient(112deg,#ffffffed,#f2f4ffe8);box-shadow:0 10px 26px -10px #39368865,0 0 0 1px #8e96da26;backdrop-filter:blur(14px);color:#414379;font-size:13px;font-weight:600;padding:10px 16px}
+.edition i{width:8px;height:8px;border-radius:50%;background:#7257eb;box-shadow:0 0 0 4px #7754ff17,0 0 10px #635aff69}
+#features{position:relative;padding:8px 0 clamp(64px,8vw,110px)}
+.story{--tone:#5545c6;--tint:#dfd7ff;--end:#d3e6ff;isolation:isolate;position:relative;display:grid;align-items:center;grid-template-columns:minmax(0,1.58fr) minmax(0,1fr);grid-template-areas:'visual copy';gap:7.5%;padding:clamp(62px,6.5vw,94px) 0}
+.story:nth-child(even){grid-template-columns:minmax(0,1fr) minmax(0,1.58fr);grid-template-areas:'copy visual'}
+.pitch{grid-area:copy;min-width:0}.label{gap:10px;margin-bottom:15px;color:var(--tone);font-size:14px;font-weight:650;letter-spacing:.06em}
+.label svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round}
+.pitch h2{font-size:clamp(29px,3.15vw,42px);line-height:1.28;letter-spacing:-.04em;font-weight:800;text-wrap:balance}
+.pitch em{font-style:normal;background-image:linear-gradient(107deg,var(--tone),#435ace)}
+.pitch p{font-size:16px;line-height:1.9;color:var(--body);margin-top:16px;max-width:24em;text-wrap:pretty}
+.visual{grid-area:visual;position:relative;min-width:0;isolation:isolate}
+.visual::before{content:'';position:absolute;inset:-24% -12%;background:radial-gradient(ellipse at 29% 55%,var(--tint),transparent 65%),radial-gradient(ellipse at 72% 52%,var(--end),transparent 63%);z-index:-1;filter:blur(14px)}
+.visual img{display:block;width:100%;height:auto;border-radius:16px;box-shadow:0 0 0 1px #ffffffd9,0 0 0 6px #ffffff75,0 20px 44px -16px #202c6466,0 5px 12px #242d5512}
+.layers{--tone:#087768;--tint:#a2ecde;--end:#b3dbff;padding:clamp(44px,5.2vw,74px) 6%;border-radius:36px;background:radial-gradient(ellipse 76% 150% at 12% 100%,#ccefe9,transparent 80%),linear-gradient(110deg,#eaf3ff,#f6fbff 65%,#e8edff);border:1px solid #ffffff;box-shadow:0 0 0 1px #a2aada2b,0 22px 58px -42px #586fa655;grid-template-columns:minmax(0,1.38fr) minmax(0,1fr);gap:8%}
+.layers .visual{width:100%;justify-self:center}
+.layers .visual img:first-child{width:93%;margin-left:auto;aspect-ratio:2.06;object-fit:cover;object-position:center bottom}
+.layers .visual img+img{position:relative;width:85%;margin-top:-7%;z-index:1}
+@media(min-width:821px){.story.layers{padding-block:clamp(22px,2.4vw,34px)}}
+.layers .pitch{z-index:1}.layers .pitch em{background-image:linear-gradient(110deg,#087765,#237492)}
+@media(min-width:821px){.story.layers{padding-inline:1.6% 6%;grid-template-columns:minmax(0,57fr) minmax(0,34fr);gap:1.5%}}
+@media(min-width:821px) and (max-width:1050px){.story.layers{padding-inline:2% 4%;grid-template-columns:minmax(0,55fr) minmax(0,36fr);gap:3%}}
+.visual img[role=button]{cursor:zoom-in}.visual img:focus-visible{outline:3px solid var(--blue);outline-offset:6px}.evidence{pointer-events:none}
+html:has(#zoom[open]){overflow:hidden;scrollbar-gutter:stable}
+#zoom{position:fixed;inset:0;margin:auto;max-width:none;max-height:none;width:100%;height:100%;border:0;background:transparent;cursor:zoom-out}
+#zoom[open]{display:grid;place-items:center}
+#zoom::backdrop{background:#080b1cdb;backdrop-filter:blur(9px)}
+#zoom img{display:block;width:auto;height:auto;max-width:96vw;max-height:calc(100dvh - 96px);border-radius:10px;box-shadow:0 16px 64px #0006}
+#zoom button{position:absolute;top:8px;right:12px;width:40px;height:40px;cursor:pointer;border:1px solid #ffffff70;border-radius:50%;background:#171c35bf;color:white;font:26px/1 sans-serif}
+#zoom button:hover{background:#434768}
+@media(prefers-reduced-motion:no-preference){#zoom[open] img{animation:openImage .2s var(--ease)}@keyframes openImage{from{opacity:0;transform:scale(.96)}}}
+.analyze{padding-top:clamp(84px,9vw,124px)}.analyze .visual{padding-bottom:14px}
+.evidence{display:flex;align-items:center;gap:16px;position:absolute;left:7%;bottom:0;border-radius:13px;background:#fffffff2;border:1px solid #ffffff;padding:10px 18px;box-shadow:0 8px 22px -8px #24296961;font:600 15px/1.5 Consolas,monospace;color:#55548a}
+.evidence b{color:#6641bf}.evidence svg{width:38px;height:12px;stroke:#8365d9;stroke-width:1.5;fill:none}
+.runtime{--tone:#2b5ac2;--tint:#c1dcff;--end:#ded4fc}
+.runtime::before{content:'';position:absolute;inset:0 -50vw;z-index:-2;background:linear-gradient(109deg,#efedff,#e5efff 44%,#f7faff 74%,#eeebff);transform:skewY(-2deg)}
+.wiki .pitch h2 br{display:inline}.wiki{--tint:#c3d8ff;--end:#e6d2ff;padding-top:clamp(88px,9.5vw,138px)}.wiki .visual img{outline:1px solid #a7b5e85c;box-shadow:0 25px 54px -20px #4755a359,0 0 0 7px #ffffff8c}
+.sites{--tone:#265aae;--tint:#c2e5fa;--end:#d6d5ff}.sites .visual{width:92%;justify-self:center}
+.themes{--tone:#8340af;--tint:#edbaf7;--end:#b9c8ff;padding-bottom:28px}.themes .visual img:first-child{width:94%;margin-left:auto}.themes .visual img+img{position:relative;margin-top:-1%;width:83%}
+.site-end{display:flow-root;background:linear-gradient(#f6f2ff,#fafbff);font:16px/1.6 'PingFang SC','Microsoft YaHei',sans-serif}
+.text-links { padding-top:1.5rem; text-align:center; font-size:.95rem; color:var(--body); }
+.text-links::before{content:'';display:block;width:min(1180px,100% - 2 * var(--edge));height:1px;margin:-1.5rem auto 1.5rem;background:linear-gradient(90deg,transparent,#6740d333,transparent)}
+.text-links a { color:inherit; transition:color .3s; margin:0 .5rem; }
+.text-links a:hover { color:var(--violet); }
+.text-links span { color:#abaec9; margin:0 .5rem; }
+footer { text-align:center; padding:.75rem 2rem 2rem; color:var(--muted); font-size:.85rem; }
+footer a{color:var(--violet);border-bottom:1px dashed currentColor;white-space:nowrap}
+footer .container { max-width: 1200px; margin: 0 auto; padding: 0 2rem; }
+@media(max-width:768px){footer .container{padding:0 .5rem}}
+@media(max-width:1050px){.story,.story:nth-child(even){gap:6%}.layers{padding-inline:4%}.pitch p{font-size:15px}.btn{padding-inline:18px}.frame{padding:5px;border-radius:20px}.frame .live{border-radius:14px}}
+@media(max-width:940px){.hero-inner{grid-template-columns:1fr;gap:50px;padding:58px 0 88px}.intro{text-align:center}.actions{justify-content:center}.product{width:min(92%,630px);margin:auto}h1{font-size:clamp(32px,6vw,46px)}.lead{font-size:16px}.orbit{width:132%;left:-16%}.hero{background:radial-gradient(ellipse 80% 57% at 69% 62%,#abc9ff,transparent 93%),radial-gradient(ellipse at 13% 51%,#e1d2ff,transparent 72%),#f9faff}}
+@media(max-width:820px){.story,.story:nth-child(even){grid-template-columns:minmax(0,1fr);grid-template-areas:'copy' 'visual';gap:28px;max-width:660px;margin-inline:auto;padding-block:54px}.layers{padding:34px 5.5% 42px;border-radius:26px}.pitch h2{font-size:clamp(25px,5.8vw,35px)}.pitch h2 br{display:none}.pitch p{max-width:34em;margin-top:10px;line-height:1.8}.label{margin-bottom:10px}.sites .visual{width:100%}.visual img{border-radius:11px}.analyze,.wiki{padding-top:68px}.runtime{margin-block:16px}}
+@media(max-width:700px){html{scroll-padding-top:78px}.hero-inner{gap:35px;padding:46px 0 70px}.product{width:100%}.frame{transform:none;padding:4px;border-radius:15px}.frame .live{border-radius:10px}.edition{padding:6px 11px;font-size:11px;bottom:-14px;border-radius:10px}.edition i{width:6px;height:6px}h1{font-size:min(8.6vw,40px)}.lead{font-size:clamp(13px,3.6vw,15px);margin-top:15px}.actions{margin:23px 0 12px;gap:9px}.btn{font-size:14px;height:43px;padding:0 14px;gap:7px;border-radius:12px}.meta{font-size:12px}.evidence{padding:7px 12px;gap:10px;font-size:13px}.evidence svg{width:26px}.pitch p{font-size:14px}.label{font-size:13px}.layers .visual img{box-shadow:0 0 0 4px #ffffff95,0 16px 34px -18px #19355b80}.themes .visual img+img{margin-top:4px;width:92%}}
+@media(max-width:400px){.btn{font-size:13px;gap:5px;padding:0 11px}.actions{gap:7px}.pitch h2{font-size:23px}.lead br{display:none}.lead{max-width:22em;margin-inline:auto}.layers{padding-inline:16px}}
+@media(max-width:340px){.btn{padding:0 8px}.pitch h2{font-size:22px}}
+@keyframes rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+.edition span{width:4.5em;text-align:center;white-space:nowrap}
+@keyframes pulse{50%{opacity:.4;box-shadow:0 0 0 7px #7754ff08,0 0 14px #635aff42}}
+@media(prefers-reduced-motion:no-preference){
+.intro>*{animation:rise .6s var(--ease) backwards}.lead{animation-delay:70ms}.actions{animation-delay:140ms}.meta{animation-delay:190ms}
+.edition i{animation:pulse 2s ease-in-out infinite}
+.btn{transition:transform .2s var(--ease),box-shadow .2s var(--ease)}
+@media(hover:hover) and (pointer:fine){
+.btn:hover{transform:translateY(-2px)}.primary:hover{box-shadow:0 16px 32px -8px #5435d799,inset 0 1px 1px #ffffff80}.ghost:hover{box-shadow:0 12px 25px -10px #21235299}.btn:active{transform:translateY(0)}
+}
+}
+@media(prefers-reduced-motion:no-preference){
+.story.waiting>:is(.pitch,.visual){opacity:0}.story.in .pitch{animation:rise .6s var(--ease) backwards}.story.in .visual{animation:rise .6s var(--ease) 90ms backwards}
+.story.in .evidence,:is(.themes,.layers).in .visual img+img{animation:rise .52s var(--ease) .32s backwards}
+@media(hover:hover) and (pointer:fine){
+.visual img{transition:transform .25s var(--ease),outline-color .25s var(--ease);outline:1px solid transparent}
+.visual:hover img{transform:translateY(-4px);outline-color:#8875ed7a}
+.themes .visual:hover img+img{transform:translateY(-1px)}
+}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<nav>
+        <div class="nav-container">
+            <a href="https://heyue-org.github.io/web/index.html" class="logo">
+                <img src="assets/biglogo.png" alt="合月亭 Logo">
+                <span class="logo-text">合月亭 Porject</span>
+            </a>
+            <div class="nav-right">
+                <a href="https://heyue-org.github.io/web/news.html" class="nav-link">公告</a>
+                <div class="nav-v-line"></div>
+                <a href="https://heyue-org.github.io/web/qq.html" class="nav-link">交流群</a>
+                <div class="nav-v-line"></div>
+                <a href="https://heyue-org.github.io/web/comments.html" class="nav-link">留言区</a>
+                <div class="nav-v-line"></div>
+                <a href="https://heyue-org.github.io/web/assets/tools/tool-index.html" class="nav-link">工具箱</a>
+                <div class="nav-v-line"></div>
+                <a class="nav-gh" href="https://github.com/Heyue-org" target="_blank" rel="noopener noreferrer" title="GitHub" aria-label="GitHub">
+                    <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A7.995 7.995 0 0 0 16 8c0-4.42-3.58-8-8-8z"></path></svg>
+                </a>
+            </div>
+        </div>
+    </nav>
+<main id="top">
+  <section class="hero">
+    <div class="wrap hero-inner">
+      <div class="intro">
+        <h1>全能<span>GalGame</span>工具箱</h1>
+        <div class="lead">
+          <p>自动分析压缩包，预计可识别 99% 的 GAL 资源常见文件伪装。</p>
+          <p>检查本机缺失的运行库，游戏引擎识别功能正在规划中。</p>
+          <div class="modules">
+            <strong>可选下载模块 <small>规划中</small></strong>
+            <p><b>游戏库：</b>自动整理本地游戏，一键启动，备份存档，记录游玩时长。</p>
+            <p><b>汉化工具：</b>提取游戏文本，对照日文原文与中文译文，统一术语并制作补丁。</p>
+          </div>
+        </div>
+        <div class="actions">
+          <a class="btn primary" href="https://github.com/Cintser/HeyueGal.Toolbox/releases/download/v1.0/HeyueGalToolbox-v1.0-win-x64.zip">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
+            下载 Windows 版 <small>v1.0</small>
+          </a>
+          <a class="btn ghost" href="https://github.com/Cintser/HeyueGal.Toolbox" target="_blank" rel="noopener noreferrer"><img src="assets/github-mark.png" alt="" width="18" height="18">GitHub</a>
+        </div>
+        <div class="meta">
+          <p><span><b>Win x64</b> 开箱即用</span><span><b>自包含</b> 无需装 .NET</span></p>
+          <p><span>下载包 <b>103 MB</b></span><span>解压后 <b>118 MB</b></span><span>首次启动释放约 <b>55 MB</b></span></p>
+        </div>
+      </div>
+      <figure class="product" id="insight">
+        <svg class="orbit" viewBox="0 0 900 650" fill="none" aria-hidden="true">
+          <defs>
+            <linearGradient id="light" x1="0" y1="0" x2="1" y2="1"><stop stop-color="white" stop-opacity=".1"/><stop offset=".43" stop-color="white"/><stop offset="1" stop-color="white" stop-opacity=".24"/></linearGradient>
+            <path id="star" d="M0-12Q1-1 11 0Q1 1 0 12Q-1 1-11 0Q-1-1 0-12Z" fill="white"/>
+          </defs>
+          <g transform="rotate(-21 450 325)" stroke="url(#light)"><ellipse cx="450" cy="325" rx="459" ry="218" stroke-width="1.5"/><ellipse cx="450" cy="325" rx="432" ry="234" stroke-dasharray="2 7"/></g>
+          <g fill="white"><circle cx="185" cy="126" r="3"/><circle cx="121" cy="231" r="2"/><circle cx="666" cy="590" r="3"/><circle cx="794" cy="104" r="4"/></g>
+          <use href="#star" transform="translate(240 89) scale(.72)"/><use href="#star" transform="translate(735 73) scale(1.36)"/><use href="#star" transform="translate(749 57) scale(.48)"/><use href="#star" transform="translate(90 423) scale(.96)"/><use href="#star" transform="translate(388 568) scale(.68)"/>
+        </svg>
+        <div class="frame">
+          <div class="live" role="group" aria-label="工具箱界面演示，可点击左侧导航切页，鼠标移出后继续播放"><img src="assets/heyue-home-v1.1.0.png" width="1375" height="825" alt="合月亭 GAL 工具箱任务首页" style="display:block;width:100%;height:auto"></div>
+        </div>
+        <figcaption class="edition"><i aria-hidden="true"></i><span>任务首页</span> · v1.1.0 预览</figcaption>
+      </figure>
+    </div>
+  </section>
+  <section id="features" class="wrap" aria-label="主要功能 · v1.1.0 预览">
+    <article class="story layers">
+      <div class="pitch">
+        <span class="label" id="features-title"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 10 5-10 5L2 8zM2 12l10 5 10-5M2 16l10 5 10-5"/></svg>资源透视 · v1.1.0 预览</span>
+        <h2>文件结构<br><em>一目了然。</em></h2>
+        <p>层墙标出解包进度，结构树展开文件关系。哪一层已通过，哪一层还需要密码，清晰可见。</p>
+      </div>
+      <figure class="visual">
+        <img src="assets/promo-tasks.png" width="1080" height="648" alt="层墙视图：分卷合并和 7z 两层已通过，第三层 ENC 识别受阻，等待填写密码">
+        <img src="assets/promo-tree-card.png" width="1227" height="414" alt="结构树：游戏资源包.zip、场景资源.zip、剧情脚本.zip 的三层嵌套关系">
+      </figure>
+    </article>
+    <article class="story analyze">
+      <div class="pitch">
+        <span class="label"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 3H5v18h7M13 3v6h6l-6-6M8 12h3M8 16h2"/><circle cx="16.5" cy="15.5" r="3.5"/><path d="m19 18 3 3"/></svg>文件分析</span>
+        <h2>后缀是 .dat，<br><em>里面却是 ZIP。</em></h2>
+        <p>从文件头到内部结构，工具箱逐项展示判断依据，帮你选对解包方式。</p>
+      </div>
+      <figure class="visual"><img src="assets/promo-analyze.png" width="1208" height="530" alt="场景资源.dat 的文件头与 ZIP 格式匹配，建议按 ZIP 解包"><span class="evidence" aria-hidden="true">50 4B 03 04<svg viewBox="0 0 38 12"><path d="M0 6h36m-6-5 6 5-6 5"/></svg><b>ZIP</b></span></figure>
+    </article>
+    <article class="story runtime">
+      <div class="pitch">
+        <span class="label"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="14" rx="3"/><path d="M8 21h8m-4-3v3M5 11h3l2-4 4 8 2-4h3"/></svg>运行环境检测</span>
+        <h2>游戏打不开？<br><em>先看缺了什么。</em></h2>
+        <p>一次检查多个版本的 Visual C++ 运行库和 DirectX 组件，为缺失项提供对应的安装入口。</p>
+      </div>
+      <figure class="visual"><img src="assets/promo-env.png" width="1233" height="512" alt="运行库检测结果区分正常和缺失状态，并提供安装入口"></figure>
+    </article>
+    <article class="story wiki">
+      <div class="pitch">
+        <span class="label"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6Q8 3 2 4v15q6-1 10 2 4-3 10-2V4q-6-1-10 2v15"/></svg>Wiki</span>
+        <h2>GAL萌新<br><em>常见问题百科</em></h2>
+        <p>分卷解压、乱码转区、启动报错，常见问题的解决方法都能在本地搜索。</p>
+      </div>
+      <figure class="visual"><img src="assets/promo-wiki.png" width="1375" height="825" alt="深色主题的合月亭 Wiki 完整窗口，显示解压相关问题，搜索框为空"></figure>
+    </article>
+    <article class="story sites">
+      <div class="pitch">
+        <span class="label"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m16 8-2 6-6 2 2-6z"/></svg>站点导航</span>
+        <h2>从游戏资源站<br><em>到常用工具。</em></h2>
+        <p>按类别浏览站点，或用名称、备注快速查找，不必再翻遍收藏夹。</p>
+      </div>
+      <figure class="visual"><img src="assets/promo-nav.png" width="1080" height="648" alt="站点导航完整窗口，左侧显示站点分类，工具栏下方为八张示例卡片"></figure>
+    </article>
+    <article class="story themes">
+      <div class="pitch">
+        <span class="label"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="9" cy="9" r="2"/><path d="m4 19 5-5 3 3 5-6 4 4"/></svg>个性化设置</span>
+        <h2>换上你喜欢的<br><em>背景。</em></h2>
+        <p>从夜色、合月紫到昼白，也可以用喜欢的游戏画面作背景，自由调节明暗与模糊程度。</p>
+      </div>
+      <figure class="visual">
+        <img src="assets/promo-custom-home.png" width="814" height="228" alt="自定义背景应用在任务首页的效果">
+        <img src="assets/promo-settings.png" width="1247" height="538" alt="自定义图片主题，背景亮度 38%、卡片亮度 55%、模糊强度 70%">
+      </figure>
+    </article>
+  </section>
+</main>
+<div class="site-end">
+    <div class="text-links">
+        <a href="https://heyue-org.github.io/web/Friend_Links.html">友情链接</a>
+        <span>|</span>
+        <a href="https://heyue-org.github.io/web/ContactDMCA.html">联系我们</a>
+    </div>
+    <footer>
+        <div class="container">
+            <p>&copy; 2024-2026 合月亭 (Heyue Pavilion). 本站内容采用 <a href="https://creativecommons.org/licenses/by-nc/4.0/deed.zh" target="_blank" rel="noopener noreferrer">CC BY-NC 4.0</a> 协议，禁止商业用途。</p>
+        </div>
+    </footer>
+</div>
+<dialog id="zoom" aria-label="查看大图"><img alt=""><button type="button" aria-label="关闭大图" autofocus>×</button></dialog>
+<script src="assets/promo-live.js"></script>
+<script>
+{
+  const viewer=document.getElementById('zoom');
+  const large=viewer.querySelector('img');
+  let source;
+  function openImage(image){
+    source=image;
+    large.alt=image.alt;
+    large.src=image.currentSrc||image.src;
+    viewer.showModal();
+  }
+  for(const image of document.querySelectorAll('#features .visual img')){
+    image.tabIndex=0;
+    image.setAttribute('role','button');
+    image.setAttribute('aria-haspopup','dialog');
+    image.setAttribute('aria-label','放大查看：'+image.alt);
+    image.addEventListener('click',()=>openImage(image));
+    image.addEventListener('keydown',event=>{
+      if(event.key==='Enter'||event.key===' '){event.preventDefault();openImage(image)}
+    });
+  }
+  viewer.addEventListener('click',()=>viewer.close());
+  viewer.addEventListener('close',()=>{
+    large.removeAttribute('src');
+    source?.focus({preventScroll:true});
+  });
+}
+if('IntersectionObserver' in window && matchMedia('(prefers-reduced-motion: no-preference)').matches){
+  const observer=new IntersectionObserver(entries=>{
+    for(const entry of entries){
+      if(!entry.isIntersecting||entry.intersectionRatio<.12)continue;
+      entry.target.classList.replace('waiting','in');
+      observer.unobserve(entry.target);
+    }
+  },{threshold:.12});
+  document.querySelectorAll('.story').forEach(section=>{
+    observer.observe(section);
+    section.classList.add('waiting');
+  });
+}
+</script>
+</body>
+</html>
