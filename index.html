@@ -536,7 +536,7 @@
             .wb-ad-desc { font-size: 0.9rem; }
             .about-contact .btn-download { width: 100%; justify-content: center; }
 
-            .l2d-widget-container {display: none !important;}
+            .l2d-widget-container, #model-list-overlay.show {visibility: hidden !important;}
         }
     </style>
 </head>
@@ -807,9 +807,8 @@
 
 <script>
   (() => {
-    const isMobile = window.matchMedia('(max-width: 768px)').matches ||
-      /Android|webOS|iPhone|iPad|iPod|BlackBerry|Mobile/i.test(navigator.userAgent);
-    if (isMobile) return;
+    if (/Android|webOS|iPhone|iPad|iPod|BlackBerry|Mobile/i.test(navigator.userAgent)) return;
+    const narrow = window.matchMedia('(max-width: 768px)');
 
     const baseModelOptions = [
       { path: 'assets/l2d/models/HK416-1-normal/model.json', scale: 1, offset: [0, 0] },
@@ -911,21 +910,61 @@ const modelOptions = baseModelOptions.map(opt => ({
       }
     });
 
-    async function switchToModel(index) {
-      if (isSwitching || index === currentIndex) return;
-      isSwitching = true;
-      try {
-        await widget.switchModel(index);
-        currentIndex = index;
-      } catch (e) {
-        console.warn('切换失败', e);
-      }
+    let container, statusBar, timer, retry;
+    function failed(error) {
+      clearTimeout(timer);
+      console.warn('Live2D 加载失败：', error);
+      if (statusBar) statusBar.hidden = true;
+      if (retry) return;
+      retry = document.createElement('button');
+      retry.className = 'l2d-widget-container';
+      retry.textContent = '看板娘加载失败，刷新重试';
+      retry.style.cssText = 'position:fixed;right:12px;bottom:12px;z-index:9999;padding:8px 12px;border:0;border-radius:8px;background:#fbbf24;color:#0f172a;cursor:pointer';
+      retry.onclick = () => location.reload();
+      document.body.appendChild(retry);
+    }
+
+    function watchLoad() {
+      clearTimeout(timer);
+      timer = setTimeout(() => failed(new Error('等待模型超时')), 30000);
+    }
+
+    function ready(index) {
+      clearTimeout(timer);
+      retry?.remove();
+      retry = null;
+      if (statusBar) statusBar.hidden = false;
+      currentIndex = index;
       isSwitching = false;
     }
 
-    loadScript('https://cdn.jsdelivr.net/npm/live2dcubismcore@6.0.0/dist/live2dcubismcore.min.js')
-      .then(() => loadScript('assets/l2d/l2d-widget.min.js'))
-      .then(() => {
+    async function switchToModel(index) {
+      if (isSwitching || index === currentIndex) return;
+      isSwitching = true;
+      watchLoad();
+      try {
+        await widget.switchModel(index);
+        if (!widget.l2d.getParams().length) {
+          throw new Error('模型未就绪：' + modelOptions[index].path);
+        }
+        ready(index);
+      } catch (e) {
+        failed(e);
+      }
+    }
+
+    async function startWidget() {
+      if (narrow.matches) return;
+      narrow.removeEventListener('change', startWidget);
+      watchLoad();
+      try {
+        await loadScript('assets/l2d/l2d-widget.min.js');
+        const menus = [
+          { label: '模型列表', onClick: () => { if (!isSwitching) showModelList(); } },
+          { label: '切换模型', onClick: () => switchToModel((currentIndex + 1) % modelOptions.length) },
+          { label: '休眠', onClick: w => { if (!isSwitching) w.sleep(); } }
+        ];
+        isSwitching = true;
         widget = L2D_WIDGET.createWidget({
           position: 'bottom-right',
           size: { width: 300, height: 400 },
@@ -933,44 +972,25 @@ const modelOptions = baseModelOptions.map(opt => ({
           transitionDuration: 1000,
           primaryColor: 'rgba(251, 191, 36, 0.9)',
           model: modelOptions,
-          menus: {
-            items: [
-              {
-                icon: 'mdi:format-list-bulleted',
-                label: '模型列表',
-                onClick: showModelList
-              },
-              {
-                icon: 'mdi:shuffle-variant',
-                label: '切换模型',
-                onClick: async () => {
-                  const next = (currentIndex + 1) % modelOptions.length;
-                  await switchToModel(next);
-                }
-              },
-              {
-                icon: 'mdi:bed',
-                label: '休眠',
-                onClick: (w) => w.sleep()
-              }
-            ]
-          }
+          menus: { items: menus }
         });
-
-        setTimeout(() => {
-          const canvas = document.querySelector('canvas');
-          if (canvas) {
-            let container = canvas.parentElement;
-            while (container && container !== document.body && getComputedStyle(container).position !== 'fixed') {
-              container = container.parentElement;
-            }
-            if (container) {
-              container.classList.add('l2d-widget-container');
-            }
-          }
-        }, 800);
-      })
-      .catch((e) => console.warn('Live2D 未加载：', e));
+        widget.l2d.on('loaded', () => ready(0));
+        container = widget.l2d.getCanvas().parentElement;
+        container.classList.add('l2d-widget-container');
+        statusBar = container.nextElementSibling;
+        statusBar?.classList.add('l2d-widget-container');
+        const icons = ['☰', '⇄', 'Zz'];
+        container.querySelectorAll('button').forEach((button, i) => {
+          button.setAttribute('aria-label', button.title);
+          button.textContent = icons[i] || button.title;
+          button.style.color = '#0f172a';
+        });
+      } catch (e) {
+        failed(e);
+      }
+    }
+    narrow.addEventListener('change', startWidget);
+    startWidget();
   })();
 </script>
 <script>
